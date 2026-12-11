@@ -351,8 +351,8 @@ jobs:
           This is an automated, production-ready distribution package generated directly from commit `__TRIGGER_SHA__` (`__SHORT_SHA__`) on the `main` branch.
 
           ### 📦 Direct 1-Click Download
-          - **Production Package**: [⬇️ `upi-gateway-saas-production.zip`](https://github.com/mynkdev-21/UPI-Gateway-saas/releases/download/latest-main/upi-gateway-saas-production.zip)
-          - **Integrity Checksum**: [`upi-gateway-saas-production.zip.sha256`](https://github.com/mynkdev-21/UPI-Gateway-saas/releases/download/latest-main/upi-gateway-saas-production.zip.sha256)
+          - **Production Package**: [⬇️ `upi-gateway-saas-production.zip`](https://github.com/evergreensolar/UPI/releases/download/latest-main/upi-gateway-saas-production.zip)
+          - **Integrity Checksum**: [`upi-gateway-saas-production.zip.sha256`](https://github.com/evergreensolar/UPI/releases/download/latest-main/upi-gateway-saas-production.zip.sha256)
 
           ### 🔑 Package Details
           - **Source Commit**: `__TRIGGER_SHA__` (`__SHORT_SHA__`)

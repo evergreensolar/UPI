@@ -9,7 +9,7 @@ A self-hosted UPI gateway for platforms that sell payment tools to Indian mercha
   <img src="https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge" alt="MIT License"/>
 </p>
 
-[Admin screenshots](#admin-screenshots) · [Quick installation](#quick-installation) · [Live SaaS demo](https://upisaas.appnk.site/demo) · [Subscription billing](#subscription-billing) · [Payment integrations](#supported-payment-integrations) · [Merchant API](#api-reference)
+[Admin screenshots](#admin-screenshots) · [Quick installation](#quick-installation) · [Subscription billing](#subscription-billing) · [Payment integrations](#supported-payment-integrations) · [Merchant API](#api-reference)
 
 ## Admin screenshots
 
@@ -34,7 +34,7 @@ Compare billed and verified amounts, open an invoice or review a merchant’s pa
 
 ## Quick installation
 
-1. Download and extract the [SaaS repository ZIP](https://github.com/mynkdev-21/UPI-Gateway-saas/archive/refs/heads/main.zip). It includes the production PHP dependencies in `vendor/` and the compiled frontend in `public/build/`.
+1. Download and extract the [SaaS repository ZIP](https://github.com/evergreensolar/UPI/archive/refs/heads/main.zip). It includes the production PHP dependencies in `vendor/` and the compiled frontend in `public/build/`.
 2. Use PHP 8.2 or newer with the required extensions and create an empty MySQL or MariaDB database. Give the application’s database user permission to create and alter tables.
 3. Enable HTTPS and point the site’s document root at Laravel’s `public/` directory. Keep the project root and private storage outside the public web root.
 4. Open `/install` and complete the requirements check. The database step asks for a private setup token. Copy the 64 characters before the colon in `storage/installer-setup-token`, or run `php artisan installer:token` from the application directory.
@@ -46,12 +46,6 @@ Compare billed and verified amounts, open an invoice or review a merchant’s pa
 | [Installation wizard](docs/INSTALLATION.md) | PHP extensions, permissions, setup token and installer troubleshooting |
 | [cPanel](docs/CPANEL.md) | Shared hosting, file placement, cron and queue processing |
 | [Ubuntu VPS](docs/VPS.md) | Nginx, PHP-FPM, MySQL, TLS and worker setup |
-
-## Live demo
-
-[Open the SaaS admin demo](https://upisaas.appnk.site/demo)
-
----
 
 ## Subscription billing
 
@@ -494,41 +488,11 @@ upi-gateway/
 
 ---
 
-## Free installation support
+## Installation support
 
-Need help? We provide free installation guidance for UPI Gateway users.
-
-- **[WhatsApp Installation Support](https://wa.me/916388401024)**
-- **[Open a GitHub issue](https://github.com/mynkdev-21/UPI-Gateway-saas/issues)**
-
-When asking for help, share your hosting provider, PHP version, deployment type (main domain, subdomain, or subdirectory), and a screenshot of the error.
+Open an issue on [GitHub](https://github.com/evergreensolar/UPI/issues) and include your hosting provider, PHP version, deployment type (main domain, subdomain, or subdirectory), and a screenshot of the error.
 
 **Never share hosting/SSH passwords, database passwords, API secrets, or your `.env` file.**
-
----
-
-## ❤️ Support My Work
-
-If you find my projects useful, enjoy using my work, or appreciate the time and effort behind these open-source contributions, consider supporting me with a small donation.
-
-Your support, no matter how small, motivates me to keep building, maintaining, and improving open-source projects and creating more useful tools for the developer community.
-
-Every contribution is genuinely appreciated. Thank you for being part of this journey!
-
-<p align="center">
-  <img src="./screenshots/donation_upi_qr.jpeg" width="200" alt="UPI Donation QR Code"/>
-</p>
-
-<p align="center">
-  <strong>UPI ID</strong> <code>6388401024@digikhata</code>
-</p>
-
-
-<p align="center">
-  <sub>Scan the QR code with your preferred UPI app.</sub>
-</p>
-
-**Thank you for supporting independent developers and open source!** 🙌
 
 ---
 
@@ -539,44 +503,6 @@ Distributed under the MIT License.
 See the [license text](LICENSE) for details.
 
 ---
-
-## <img src="docs/icons/mail.svg" width="18" height="18" alt=""/> Contact & Connect
-
-Have a question, collaboration idea, business inquiry, or technical discussion? Feel free to get in touch.
-
-<p align="center">
-  <a href="mailto:mayanksingh3132@gmail.com">
-    <img src="https://img.shields.io/badge/Email-Contact_Me-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"/>
-  </a>
-  <a href="https://linkedin.com/in/mynk-dev">
-    <img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/>
-  </a>
-  <a href="https://t.me/mayankdeveloper">
-    <img src="https://img.shields.io/badge/Telegram-Message-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram"/>
-  </a>
-  <a href="https://github.com/mynkdev-21">
-    <img src="https://img.shields.io/badge/GitHub-Follow-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/>
-  </a>
-</p>
-
-### <img src="docs/icons/globe.svg" width="18" height="18" alt=""/> Professional Links
-
-| Platform | Details |
-|---|---|
-| <img src="docs/icons/mail.svg" width="18" height="18" alt=""/> Email | mayanksingh3132@gmail.com |
-| <img src="docs/icons/globe.svg" width="18" height="18" alt=""/> Portfolio | [mayankdeveloper.site](https://mayankdeveloper.site) |
-| <img src="docs/icons/briefcase.svg" width="18" height="18" alt=""/> LinkedIn | [linkedin.com/in/mynk-dev](https://linkedin.com/in/mynk-dev) |
-| <img src="docs/icons/building.svg" width="18" height="18" alt=""/> Company | [amtechinfo.online](https://amtechinfo.online) |
-| <img src="docs/icons/plane.svg" width="18" height="18" alt=""/> Telegram | [@mayankdeveloper](https://t.me/mayankdeveloper) |
-| <img src="docs/icons/github.svg" width="18" height="18" alt=""/> GitHub | [@mynkdev-21](https://github.com/mynkdev-21) |
-
----
-
-<p align="center">
-  <b>Have an idea? Let's build something great together.</b>
-  <br/>
-  <sub>Mayank Singh · Full Stack Developer · Founder @ AmTech INFO</sub>
-</p>
 
 <p align="center">
   <b>Built with <img src="docs/icons/heart.svg" width="18" height="18" alt=""/> for Indian merchants.</b>

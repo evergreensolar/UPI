@@ -304,7 +304,7 @@ if (! file_exists($baseDir.'/vendor/autoload.php')) {
                     <li><strong>Alternative Download:</strong> Both the GitHub <code>main.zip</code> and official Release ZIP include pre-bundled dependencies. If your download was truncated, re-download the verified production package below.</li>
                 </ul>
             </div>
-            <a href="https://github.com/mynkdev-21/upi-gateway/releases/download/latest-main/upi-gateway-production.zip" class="btn" target="_blank" rel="noopener">Download Ready-to-Install Package</a>
+            <a href="https://github.com/evergreensolar/UPI/releases/download/latest-main/upi-gateway-saas-production.zip" class="btn" target="_blank" rel="noopener">Download Ready-to-Install Package</a>
         </div>
     </body>
     </html>

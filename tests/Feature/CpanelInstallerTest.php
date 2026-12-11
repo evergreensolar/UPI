@@ -775,7 +775,7 @@ class CpanelInstallerTest extends TestCase
 
             $this->assertSame(1, $exitCode);
             $this->assertStringContainsString('Missing Application Dependencies', $stdout);
-            $this->assertStringContainsString('upi-gateway-production.zip', $stdout);
+            $this->assertStringContainsString('upi-gateway-saas-production.zip', $stdout);
             $this->assertStringContainsString('SETUP ERROR', $stdout);
         } finally {
             @unlink($tempDir.'/public/index.php');
@@ -891,21 +891,21 @@ class CpanelInstallerTest extends TestCase
 
         // 4. Subdirectory via SCRIPT_NAME in public/
         $url = $installer->detectApplicationUrl(null, [
-            'HTTP_HOST' => 'amtechinfo.online',
+            'HTTP_HOST' => 'example.org',
             'HTTPS' => 'on',
             'SCRIPT_NAME' => '/repotest/public/install.php',
             'REQUEST_URI' => '/repotest/public/install.php',
         ]);
-        $this->assertSame('https://amtechinfo.online/repotest', $url);
+        $this->assertSame('https://example.org/repotest', $url);
 
         // 5. Subdirectory with standalone install.php and query string
         $url = $installer->detectApplicationUrl(null, [
-            'HTTP_HOST' => 'amtechinfo.online',
+            'HTTP_HOST' => 'example.org',
             'HTTPS' => 'on',
             'SCRIPT_NAME' => '/repotest/install.php',
             'REQUEST_URI' => '/repotest/install.php?step=database',
         ]);
-        $this->assertSame('https://amtechinfo.online/repotest', $url);
+        $this->assertSame('https://example.org/repotest', $url);
 
         // 6. Custom non-default port
         $url = $installer->detectApplicationUrl(null, [
@@ -917,12 +917,12 @@ class CpanelInstallerTest extends TestCase
 
         // 7. Cloudflare edge HTTPS
         $url = $installer->detectApplicationUrl(null, [
-            'HTTP_HOST' => 'amtechinfo.online',
+            'HTTP_HOST' => 'example.org',
             'REMOTE_ADDR' => '173.245.48.1',
             'HTTP_CF_VISITOR' => '{"scheme":"https"}',
             'REQUEST_URI' => '/repotest/install',
         ]);
-        $this->assertSame('https://amtechinfo.online/repotest', $url);
+        $this->assertSame('https://example.org/repotest', $url);
     }
 
     public function test_environment_diagnostics_detection(): void
@@ -932,9 +932,9 @@ class CpanelInstallerTest extends TestCase
         // Nginx in a subdirectory without public docroot
         $diag = $installer->detectEnvironmentDiagnostics(null, [
             'SERVER_SOFTWARE' => 'nginx/1.24.0',
-            'HTTP_HOST' => 'amtechinfo.online',
+            'HTTP_HOST' => 'example.org',
             'REQUEST_URI' => '/repotest/install',
-            'DOCUMENT_ROOT' => '/www/wwwroot/amtechinfo.online',
+            'DOCUMENT_ROOT' => '/www/wwwroot/example.org',
             'HTTPS' => 'on',
         ]);
 

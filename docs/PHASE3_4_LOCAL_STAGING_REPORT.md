@@ -11,7 +11,7 @@ Date: 2026-11-21. Scope: local Mac only. No production deployment, provider cred
 | MySQL | PASS | Local MySQL 9.4.0; dedicated `upi_saas_local_staging` database and database-scoped `upi_saas_local` user created. |
 | Redis | BLOCKED | `redis-server`/`redis-cli` unavailable. Database cache, session and queue configured instead. |
 | Node/npm/build | PASS | Node 24.7.0, npm 11.5.1 and copied Vite build manifest. No new frontend build was needed. |
-| Isolated application | PASS | Snapshot at `/Users/mayanksingh/Desktop/upi-gateway-saas-local-staging`; original `.env` and storage were excluded. New `.env` and login file are mode 0600. |
+| Isolated application | PASS | Snapshot at `~/Desktop/upi-gateway-saas-local-staging`; original `.env` and storage were excluded. New `.env` and login file are mode 0600. |
 | Storage/cache/session/queue | PASS | Separate snapshot storage; database-backed cache/session/queue in dedicated staging database, unique cookie and cache prefix. |
 | Fresh migration | PASS | All 27 migration files ran successfully in batch 1; `migrate:status` shows 27 Ran. |
 | Synthetic seed | PASS | One synthetic admin created (`admin@local-staging.test`). No production or customer rows imported. |

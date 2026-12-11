@@ -8,7 +8,7 @@ The SaaS wizard enables public merchant signup by default. New merchant signups 
 
 Open the installer to initialise the private setup token. In your hosting File Manager, open `storage/installer-setup-token` in the application directory and copy the 64 characters before the colon. Alternatively, run `php artisan installer:token` in that directory. Enter the token only in the installer on your site. If it expires, refresh the installer and retrieve the current token.
 
-Verify PHP 8.2+ and required extensions: PDO, PDO MySQL, OpenSSL, mbstring, tokenizer, JSON, cURL, fileinfo, XML, and BCMath. Ensure PHP Session Support is enabled, and pre-compiled production assets (`public/build/manifest.json`) are present. Create an empty MySQL 8.x or MariaDB 10.x/11.x database and a user able to create and alter tables. The prepared package must contain `vendor/autoload.php` and `public/build/`. Pre-built production packages are available directly via **GitHub Code → Download ZIP** (`main.zip`), from [GitHub Releases (`latest-main`)](https://github.com/mynkdev-21/upi-gateway/releases/tag/latest-main), or as GitHub Actions artifacts (see [CPANEL.md](CPANEL.md#obtaining-the-production-package)).
+Verify PHP 8.2+ and required extensions: PDO, PDO MySQL, OpenSSL, mbstring, tokenizer, JSON, cURL, fileinfo, XML, and BCMath. Ensure PHP Session Support is enabled, and pre-compiled production assets (`public/build/manifest.json`) are present. Create an empty MySQL 8.x or MariaDB 10.x/11.x database and a user able to create and alter tables. The prepared package must contain `vendor/autoload.php` and `public/build/`. Pre-built production packages are available directly via **GitHub Code → Download ZIP** (`main.zip`), from [GitHub Releases (`latest-main`)](https://github.com/evergreensolar/UPI/releases/tag/latest-main), or as GitHub Actions artifacts (see [CPANEL.md](CPANEL.md#obtaining-the-production-package)).
 
 ### Universal Deployment Topologies
 
@@ -16,7 +16,7 @@ UPI Gateway natively supports three deployment patterns:
 
 1. **Main domain:** `https://example.com/` (Document Root set to `public/`).
 2. **Subdomain:** `https://pay.example.com/` (Document Root set to `public/`).
-3. **Subdirectory:** `https://example.com/payment/` or `https://amtechinfo.online/repotest/` (nested within an existing site).
+3. **Subdirectory:** `https://example.com/payment/` or `https://example.org/shop/` (nested within an existing site).
 
 The installation wizard includes intelligent URL detection that accurately identifies:
 - The active scheme (`https://` via direct TLS, Cloudflare reverse proxy headers `HTTP_CF_VISITOR`, or trusted upstream proxies `X-Forwarded-Proto`).

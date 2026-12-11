@@ -53,15 +53,15 @@ You can obtain the ready-to-install package using any of the following methods:
 The `main` branch is configured as a complete distribution containing pre-bundled `vendor/` production dependencies and compiled frontend assets in `public/build/`. Development tools, internal scripts, and test suites are automatically excluded via `.gitattributes`.
 
 1. Download directly from GitHub:
-   - Click the green **Code** button on GitHub and choose **Download ZIP**, or use the direct link: [**Download `main.zip`**](https://github.com/mynkdev-21/upi-gateway/archive/refs/heads/main.zip).
-2. Note on extraction: GitHub's native ZIP places files inside a top-level `upi-gateway-main/` folder. When you extract it in File Manager, open `upi-gateway-main/`, select all files, and click **Move** to move them into your target application or website root directory.
+   - Click the green **Code** button on GitHub and choose **Download ZIP**, or use the direct link: [**Download `main.zip`**](https://github.com/evergreensolar/UPI/archive/refs/heads/main.zip).
+2. Note on extraction: GitHub's native ZIP places files inside a top-level `UPI-main/` folder. When you extract it in File Manager, open `UPI-main/`, select all files, and click **Move** to move them into your target application or website root directory.
 
 #### Option B: Standalone Production Release Package (With SHA-256)
 Every push to `main` automatically builds, tests, and publishes a verified, flat production package to the rolling GitHub Release:
 
 1. Download the latest production package directly:
-   - **Direct ZIP**: [**Download `upi-gateway-production.zip`**](https://github.com/mynkdev-21/upi-gateway/releases/download/latest-main/upi-gateway-production.zip)
-   - **Checksum**: [**`upi-gateway-production.zip.sha256`**](https://github.com/mynkdev-21/upi-gateway/releases/download/latest-main/upi-gateway-production.zip.sha256)
+   - **Direct ZIP**: [**Download `upi-gateway-production.zip`**](https://github.com/evergreensolar/UPI/releases/download/latest-main/upi-gateway-saas-production.zip)
+   - **Checksum**: [**`upi-gateway-production.zip.sha256`**](https://github.com/evergreensolar/UPI/releases/download/latest-main/upi-gateway-saas-production.zip.sha256)
 2. (Optional) Verify package integrity:
    ```bash
    sha256sum -c upi-gateway-production.zip.sha256
@@ -72,7 +72,7 @@ Every push to `main` automatically builds, tests, and publishes a verified, flat
 
 #### Option C: Download via GitHub Actions Artifacts
 You can also download build artifacts from any individual GitHub Actions run:
-1. Open the repository on GitHub and navigate to the **Actions** tab &rarr; [Build Production Package](https://github.com/mynkdev-21/upi-gateway/actions/workflows/build-package.yml).
+1. Open the repository on GitHub and navigate to the **Actions** tab &rarr; [Build Production Package](https://github.com/evergreensolar/UPI/actions/workflows/build-package.yml).
 2. Select the latest completed run on `main`.
 3. Scroll to the **Artifacts** section at the bottom and click `upi-gateway-main-<commit>` to download.
 4. Extract the downloaded artifact bundle on your computer to reveal the inner `upi-gateway-production.zip`.
