@@ -9,11 +9,13 @@
 <form method="POST" action="{{ route('install.database.save') }}" class="mt-6 space-y-5">
     @csrf
 
+    @if (config('installer.require_setup_token'))
     <div>
         <label class="label">Server setup authorization token</label>
         <input type="password" name="setup_token" class="input" autocomplete="off" required>
         <div class="mt-1 text-xs text-slate-500">@include('install.token-help')</div>
     </div>
+    @endif
     <label class="flex items-start gap-2 text-sm text-slate-600"><input type="checkbox" name="license_acceptance" value="1" required class="mt-1"> <span>I have reviewed the included LICENSE file.</span></label>
 
     <div>

@@ -34,6 +34,8 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="GATEWAY_WEBHOOK_ALLOW_INSECURE" value="false"/>
+        <!-- Existing installer tests cover the stricter token mode; InstallerWithoutSetupTokenTest covers the default. -->
+        <env name="INSTALLER_REQUIRE_SETUP_TOKEN" value="true"/>
         <env name="GATEWAY_ENABLE_PAYTM_BUSINESS" value="true"/>
         <env name="GATEWAY_API_KEY_RATE_LIMIT" value="5"/>
         <env name="GATEWAY_API_IP_RATE_LIMIT" value="600"/>

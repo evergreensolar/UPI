@@ -6,7 +6,9 @@ The SaaS wizard enables public merchant signup by default. New merchant signups 
 
 ## Before opening `/install`
 
-Open the installer to initialise the private setup token. In your hosting File Manager, open `storage/installer-setup-token` in the application directory and copy the 64 characters before the colon. Alternatively, run `php artisan installer:token` in that directory. Enter the token only in the installer on your site. If it expires, refresh the installer and retrieve the current token.
+By default the installer asks only for the database and administrator details, so finish setup straight after uploading the files: until it is done, anyone who opens the site can complete it.
+
+Optional extra protection: set `INSTALLER_REQUIRE_SETUP_TOKEN=true` in the server environment before opening the installer. The database step then also asks for a private setup token. In your hosting File Manager, open `storage/installer-setup-token` in the application directory and copy the 64 characters before the colon, or run `php artisan installer:token` in that directory. If it expires, refresh the installer and retrieve the current token.
 
 Verify PHP 8.2+ and required extensions: PDO, PDO MySQL, OpenSSL, mbstring, tokenizer, JSON, cURL, fileinfo, XML, and BCMath. Ensure PHP Session Support is enabled, and pre-compiled production assets (`public/build/manifest.json`) are present. Create an empty MySQL 8.x or MariaDB 10.x/11.x database and a user able to create and alter tables. The prepared package must contain `vendor/autoload.php` and `public/build/`. Pre-built production packages are available directly via **GitHub Code → Download ZIP** (`main.zip`), from [GitHub Releases (`latest-main`)](https://github.com/evergreensolar/UPI/releases/tag/latest-main), or as GitHub Actions artifacts (see [CPANEL.md](CPANEL.md#obtaining-the-production-package)).
 
@@ -31,8 +33,8 @@ The document root or URL mount must expose only Laravel's `public/` directory. `
 
 1. Open `https://yourdomain.com/install` (or `https://yourdomain.com/subdirectory/install`).
 2. On **Server Requirements**, confirm green checks for PHP 8.2+, 9 required extensions, Session Support, Writable Paths, and Production Assets (`public/build/`). If running in a subdirectory on Nginx, review the diagnostic recommendations. Fix any missing extensions or permissions and refresh.
-3. On **Database Setup**, enter the current setup token, review the included licence and tick the acknowledgement. Verify the detected application URL, then enter the host, port, database name, username and password for the empty MySQL database. Test the connection and save the configuration.
-4. After connection success, the wizard writes `.env` atomically, generates `APP_KEY` when needed, applies production-safe settings, and continues. If your browser session expires before admin creation, return to Database Configuration and select **Resume saved setup** with the current private token.
+3. On **Database Setup**, enter the current setup token if you turned it on, review the included licence and tick the acknowledgement. Verify the detected application URL, then enter the host, port, database name, username and password for the empty MySQL database. Test the connection and save the configuration.
+4. After connection success, the wizard writes `.env` atomically, generates `APP_KEY` when needed, applies production-safe settings, and continues. If your browser session expires before admin creation, return to Database Configuration and select **Resume saved setup** (with the current private token, if you turned it on).
 5. On **Run Migrations**, start migration to create the required tables. Failures show a generic message; fix database permissions/settings and retry.
 6. On **Create Admin Account**, enter Full Name, Email Address, Password, and Confirm Password. The password must be at least 10 characters.
 7. On **Installation Complete**, choose **Go to Login**. The installation marker locks the wizard. The API is unavailable before installation and the wizard cannot be reopened after success.

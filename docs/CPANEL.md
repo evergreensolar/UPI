@@ -189,7 +189,7 @@ If your hosting plan cannot point the domain's document root at `public/`, ask t
 
 Navigate to `https://yourdomain.com/install` or `https://yourdomain.com/install.php` in your browser. With the document root pointed at `public/`, the latter uses `public/install.php`.
 
-Open the installer, then use File Manager to view the private `storage/installer-setup-token` file in the application directory. Enter the 64 characters before the colon on Database Setup, acknowledge the licence and enter the MySQL credentials from Step 3. The installer locks after setup.
+On Database Setup, acknowledge the licence and enter the MySQL credentials from Step 3. Finish setup straight after uploading: until it is done, anyone who opens the site can complete it. The installer locks after setup. If you set `INSTALLER_REQUIRE_SETUP_TOKEN=true`, the page also asks for the 64 characters before the colon in the private `storage/installer-setup-token` file, which you can open in File Manager.
 
 The wizard runs through 5 automated steps:
 

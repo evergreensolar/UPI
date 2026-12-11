@@ -37,7 +37,7 @@ Compare billed and verified amounts, open an invoice or review a merchant’s pa
 1. Download and extract the [SaaS repository ZIP](https://github.com/evergreensolar/UPI/archive/refs/heads/main.zip). It includes the production PHP dependencies in `vendor/` and the compiled frontend in `public/build/`.
 2. Use PHP 8.2 or newer with the required extensions and create an empty MySQL or MariaDB database. Give the application’s database user permission to create and alter tables.
 3. Enable HTTPS and point the site’s document root at Laravel’s `public/` directory. Keep the project root and private storage outside the public web root.
-4. Open `/install` and complete the requirements check. The database step asks for a private setup token. Copy the 64 characters before the colon in `storage/installer-setup-token`, or run `php artisan installer:token` from the application directory.
+4. Open your domain. On a fresh installation the setup page opens by itself: complete the requirements check, then enter the database and administrator details. Finish setup straight after uploading: until it is done, anyone who opens the site can complete it. To require a private setup token as well, set `INSTALLER_REQUIRE_SETUP_TOKEN=true` in the server environment; the database step then asks for the 64 characters before the colon in `storage/installer-setup-token` (or run `php artisan installer:token`).
 5. Confirm the application URL and licence, test the database connection, run the migrations and create the first administrator. The wizard locks after setup.
 6. Configure the scheduler and queue worker for payment checks and webhook delivery. Configure outgoing mail for subscription reminders.
 

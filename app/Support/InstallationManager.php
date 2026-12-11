@@ -489,8 +489,18 @@ class InstallationManager
         return null;
     }
 
+    /** Whether setup must be authorised with the private file token. */
+    public function requiresSetupToken(): bool
+    {
+        return (bool) config('installer.require_setup_token', false);
+    }
+
     public function validSetupToken(?string $token): bool
     {
+        if (! $this->requiresSetupToken()) {
+            return ! $this->isInstalled();
+        }
+
         if (! is_string($token) || ! preg_match('/^[a-f0-9]{64}$/', $token)) {
             return false;
         }
@@ -509,7 +519,9 @@ class InstallationManager
             if (! $this->validSetupToken($token)) {
                 return false;
             }
-            $this->writeTokenRecord();
+            if ($this->requiresSetupToken()) {
+                $this->writeTokenRecord();
+            }
 
             return true;
         });

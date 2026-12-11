@@ -820,18 +820,18 @@ if (! $allPassed) {
         <?php } elseif ($step === 'database') { ?>
             <h2>Database Configuration</h2>
             <?php if ($canResume) { ?>
-                <p class="subtitle">A previous setup saved the database configuration. Use the current server setup token to continue where you left off.</p>
+                <p class="subtitle"><?= $installer->requiresSetupToken() ? 'A previous setup saved the database configuration. Use the current server setup token to continue where you left off.' : 'A previous setup saved the database configuration. Continue where you left off.' ?></p>
                 <form method="POST" action="<?= htmlspecialchars($installerUrl, ENT_QUOTES, 'UTF-8') ?>?step=database">
                     <input type="hidden" name="_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="resume_setup" value="1">
-                    <div class="form-group"><label for="resume-token">Server setup authorization token</label><input id="resume-token" type="password" name="setup_token" autocomplete="off" required></div>
+                    <?php if ($installer->requiresSetupToken()) { ?><div class="form-group"><label for="resume-token">Server setup authorization token</label><input id="resume-token" type="password" name="setup_token" autocomplete="off" required></div><?php } ?>
                     <button type="submit" class="btn">Resume saved setup</button>
                 </form>
             <?php } ?>
             <p class="subtitle">Enter the MySQL credentials supplied by your host to configure the database.</p>
             <form method="POST" action="<?= htmlspecialchars($installerUrl, ENT_QUOTES, 'UTF-8') ?>?step=database">
                 <input type="hidden" name="_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                <div class="form-group"><label for="database-token">Server setup authorization token</label><input id="database-token" type="password" name="setup_token" autocomplete="off" required><div class="help-text"><?= view('install.token-help')->render() ?></div></div>
+                <?php if ($installer->requiresSetupToken()) { ?><div class="form-group"><label for="database-token">Server setup authorization token</label><input id="database-token" type="password" name="setup_token" autocomplete="off" required><div class="help-text"><?= view('install.token-help')->render() ?></div></div><?php } ?>
                 <div class="form-group"><label><input type="checkbox" name="license_acceptance" value="1" required> I have reviewed the included LICENSE file.</label></div>
                 <div class="form-group">
                     <label>Application Name</label>

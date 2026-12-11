@@ -6,7 +6,7 @@
     <p class="text-xs font-semibold uppercase tracking-wide text-brand-700">UPI Gateway SaaS · Phase 4 release candidate</p>
     <p class="installer-kicker">Step 1 · Readiness</p>
     <h1 class="mt-2 text-2xl font-bold text-slate-950 sm:text-3xl">System Requirements &amp; Readiness</h1>
-    <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">Review the included LICENSE, check server requirements, enter the private setup token, connect a fresh MySQL database, configure services, run migrations and create the first administrator.</p>
+    <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">Review the included LICENSE, check server requirements, {{ config('installer.require_setup_token') ? 'enter the private setup token, ' : '' }}connect a fresh MySQL database, configure services, run migrations and create the first administrator.</p>
 </div>
 
 @include('install.hosting-check', [
