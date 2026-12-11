@@ -77,6 +77,7 @@ Compare billed and verified amounts, open an invoice or review a merchant’s pa
 - Merchant-specific API credentials.
 - Individual UPI payment account configuration.
 - Centralized administration and monitoring.
+- UPI account change protection: adding, deleting, enabling, disabling or re-ordering a UPI account needs a fresh password confirmation (15 minutes by default, `AUTH_ACCOUNT_CHANGE_PASSWORD_TIMEOUT`), is kept in an append-only history and emails a security alert to the merchant and the primary administrator. Administrators see every change under **UPI account changes**.
 
 ### <img src="docs/icons/smartphone.svg" width="18" height="18" alt=""/> Dynamic UPI Payments
 - Dynamic UPI payment QR generation.
@@ -370,6 +371,8 @@ Before accepting production traffic:
 - Set `APP_ENV=production` and `APP_DEBUG=false`.
 - Use HTTPS and a valid TLS certificate.
 - Use a strong, unique administrator password.
+- Configure outgoing mail, so merchants and the administrator receive UPI account change alerts.
+- Review **Admin → UPI account changes** regularly for UPI IDs nobody expected.
 - Keep database credentials and provider secrets private.
 - Point the public document root only to Laravel's `public/` directory.
 - Never expose `.env`, application source, or private storage files.

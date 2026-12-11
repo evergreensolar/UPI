@@ -130,4 +130,21 @@
     @endforeach
 </div>
 @endif
+
+@if ($events->isNotEmpty())
+<div class="card mt-6">
+    <div class="px-5 py-4 border-b border-slate-100">
+        <div class="font-semibold text-slate-900">Recent changes</div>
+        <p class="text-sm text-slate-500 mt-0.5">The last 10 changes to your UPI accounts. If you don't recognise one, change your password and disable that account.</p>
+    </div>
+    <ul class="divide-y divide-slate-100 text-sm">
+        @foreach ($events as $event)
+            <li class="px-5 py-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <span><span class="font-medium text-slate-800">{{ $event->label() }}</span> <span class="font-mono text-xs text-slate-500">{{ $event->accountSummary() }}</span></span>
+                <span class="text-xs text-slate-500"><time datetime="{{ $event->created_at?->toIso8601String() }}">{{ $event->created_at?->format('d M Y, H:i T') }}</time> · IP {{ $event->ip ?? 'unknown' }}</span>
+            </li>
+        @endforeach
+    </ul>
+</div>
+@endif
 @endsection

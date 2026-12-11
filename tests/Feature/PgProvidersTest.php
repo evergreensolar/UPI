@@ -62,6 +62,7 @@ class PgProvidersTest extends TestCase
 
     public function test_pg_accounts_validate_their_credentials_and_do_not_need_upi_id(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $this->actingAs($this->merchant);
 
         $this->post(route('accounts.store'), ['provider' => 'phonepe_pg', 'label' => 'P', 'payee_name' => 'R', 'environment' => 'sandbox', 'client_id' => 'C'])
@@ -82,6 +83,7 @@ class PgProvidersTest extends TestCase
 
     public function test_phonepe_full_flow(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $this->phonepeAccount();
         $orderNo = $this->createOrder(499);
 
@@ -127,6 +129,7 @@ class PgProvidersTest extends TestCase
 
     public function test_phonepe_amount_mismatch_is_not_paid_and_expired_token_is_refreshed(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $this->phonepeAccount();
         $orderNo = $this->createOrder(499);
 
@@ -147,6 +150,7 @@ class PgProvidersTest extends TestCase
 
     public function test_phonepe_error_is_shown_to_customer(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $this->phonepeAccount();
         $orderNo = $this->createOrder();
 
@@ -157,6 +161,7 @@ class PgProvidersTest extends TestCase
 
     public function test_provider_cannot_redirect_checkout_to_a_non_https_url(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $this->phonepeAccount();
         $orderNo = $this->createOrder();
 
@@ -179,6 +184,7 @@ class PgProvidersTest extends TestCase
 
     public function test_paytm_pg_signed_flow_and_forged_callback_is_ignored(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $this->paytmPgAccount();
         $orderNo = $this->createOrder(250);
 
@@ -224,6 +230,7 @@ class PgProvidersTest extends TestCase
 
     public function test_hosted_orders_do_not_accept_customer_utr(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $this->phonepeAccount();
         $orderNo = $this->createOrder();
 

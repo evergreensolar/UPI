@@ -145,6 +145,7 @@ class RotationTest extends TestCase
 
     public function test_account_creation_ui_renders_manual_upi_compliance_advisory(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $this->actingAs($this->merchant);
 
         $this->get(route('accounts.create'))
@@ -214,6 +215,7 @@ class RotationTest extends TestCase
 
     public function test_merchant_can_update_limit_and_rotation_from_dashboard(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $acc = $this->account('Shop');
         $this->actingAs($this->merchant);
 

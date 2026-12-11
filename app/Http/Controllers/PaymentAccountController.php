@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\PaymentAccount;
+use App\Models\PaymentAccountEvent;
 use App\Models\User;
 use App\Services\MerchantEntitlements;
+use App\Services\PaymentAccountAudit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -17,6 +19,7 @@ class PaymentAccountController extends Controller
         return view('accounts.index', [
             'accounts' => $request->user()->paymentAccounts()->withCount('orders')->withUsageToday()->oldest()->get(),
             'rotation' => $request->user()->rotation_mode,
+            'events' => PaymentAccountEvent::where('user_id', $request->user()->id)->latest('id')->limit(10)->get(),
         ]);
     }
 
@@ -83,7 +86,7 @@ class PaymentAccountController extends Controller
         };
 
         $user = $request->user();
-        DB::transaction(function () use ($user, $data, $credentials, $hosted) {
+        DB::transaction(function () use ($request, $user, $data, $credentials, $hosted) {
             $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
             app(MerchantEntitlements::class)->assertCanAddAccount($user);
             $account = $user->paymentAccounts()->create([
@@ -96,6 +99,7 @@ class PaymentAccountController extends Controller
                 'daily_limit' => $data['daily_limit'] ?? null,
             ]);
             app(MerchantEntitlements::class)->record($user, 'payment_accounts', 'account', (string) $account->id);
+            app(PaymentAccountAudit::class)->record($account, 'account_added', $request, ['is_default' => (bool) $account->is_default]);
         });
 
         return redirect()->route('accounts.index')->with('status', 'UPI account added.');
@@ -106,7 +110,14 @@ class PaymentAccountController extends Controller
         $this->authorizeOwner($request, $account);
 
         $data = $request->validate(['daily_limit' => ['nullable', 'numeric', 'min:1', 'max:10000000']]);
-        $account->update(['daily_limit' => $data['daily_limit'] ?? null]);
+        DB::transaction(function () use ($request, $account, $data) {
+            $before = $account->daily_limit;
+            $account->update(['daily_limit' => $data['daily_limit'] ?? null]);
+            app(PaymentAccountAudit::class)->record($account, 'daily_limit_changed', $request, [
+                'from' => $before === null ? null : (string) $before,
+                'to' => $account->daily_limit === null ? null : (string) $account->daily_limit,
+            ]);
+        });
 
         return back()->with('status', $account->daily_limit === null
             ? "{$account->label}: daily limit removed."
@@ -123,6 +134,7 @@ class PaymentAccountController extends Controller
                 app(MerchantEntitlements::class)->assertCanAddAccount($merchant);
             }
             $account->update(['is_active' => ! $account->is_active]);
+            app(PaymentAccountAudit::class)->record($account, $account->is_active ? 'account_enabled' : 'account_disabled', $request);
         });
         $account->refresh();
 
@@ -134,8 +146,12 @@ class PaymentAccountController extends Controller
         $this->authorizeOwner($request, $account);
 
         DB::transaction(function () use ($request, $account) {
+            $previous = $request->user()->paymentAccounts()->where('is_default', true)->whereKeyNot($account->id)->first();
             $request->user()->paymentAccounts()->update(['is_default' => false]);
             $account->update(['is_default' => true]);
+            app(PaymentAccountAudit::class)->record($account, 'default_changed', $request, array_filter([
+                'previous_default' => $previous ? trim($previous->label.' · '.($previous->upi_id ?? $previous->providerLabel())) : null,
+            ]));
         });
 
         return back()->with('status', 'Default account updated.');
@@ -152,7 +168,10 @@ class PaymentAccountController extends Controller
             return back()->withErrors(['account' => 'This account has orders. Disable it instead of deleting.']);
         }
 
-        $account->delete();
+        DB::transaction(function () use ($request, $account) {
+            app(PaymentAccountAudit::class)->record($account, 'account_deleted', $request);
+            $account->delete();
+        });
 
         return back()->with('status', 'Account deleted.');
     }

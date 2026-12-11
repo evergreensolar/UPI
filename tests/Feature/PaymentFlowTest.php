@@ -38,6 +38,7 @@ class PaymentFlowTest extends TestCase
 
     public function test_register_and_add_upi_account(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         config(['auth.allow_registration' => true]);
 
         $this->post('/register', [

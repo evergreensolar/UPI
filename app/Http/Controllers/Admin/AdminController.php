@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminAuditLog;
 use App\Models\Order;
+use App\Models\PaymentAccountEvent;
 use App\Models\User;
 use App\Services\OrderService;
 use App\Services\SubscriptionManager;
@@ -34,6 +35,16 @@ class AdminController extends Controller
         $orders->adminOverridePaid($order, $request->user(), strtoupper($data['verification_reference']), $data['reason'], (string) $request->ip(), (string) $data['amount']);
 
         return back()->with('status', 'Administrator payment override recorded and audited.');
+    }
+
+    /**
+     * Every change to any merchant's payment (UPI) accounts, newest first.
+     */
+    public function accountEvents()
+    {
+        return view('admin.account-events', [
+            'events' => PaymentAccountEvent::with('user', 'actor')->latest('id')->paginate(50),
+        ]);
     }
 
     public function merchants()

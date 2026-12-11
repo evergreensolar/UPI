@@ -34,6 +34,7 @@
             ['admin.orders', 'All Orders', 'chart', ['admin.orders', 'admin.order.show']],
             ['admin.transactions.index', 'Transaction Debugger', 'search', 'admin.transactions.*'],
             ['admin.system-health', 'System health', 'shield', 'admin.system-health'],
+            ['admin.account-events', 'UPI account changes', 'lock', 'admin.account-events'],
             ['admin.contact-messages', 'Contact messages', 'envelope', 'admin.contact-messages'],
         ]] + (isset($merchantPreview) ? [] : $sections);
     } else {

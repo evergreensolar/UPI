@@ -93,6 +93,7 @@ class SaasPlanTest extends TestCase
 
     public function test_full_access_allows_multiple_payment_accounts(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $merchant = $this->merchant();
         $merchant->paymentAccounts()->create([
             'provider' => 'manual', 'label' => 'Second', 'upi_id' => 'shop2@upi',

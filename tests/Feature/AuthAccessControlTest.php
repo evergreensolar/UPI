@@ -241,6 +241,7 @@ class AuthAccessControlTest extends TestCase
 
     public function test_merchant_b_cannot_toggle_merchant_a_account(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $merchantA = $this->merchant();
         $account = $merchantA->paymentAccounts()->first();
 
@@ -258,6 +259,7 @@ class AuthAccessControlTest extends TestCase
 
     public function test_merchant_b_cannot_update_limit_on_merchant_a_account(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $merchantA = $this->merchant();
         $account = $merchantA->paymentAccounts()->first();
 
@@ -272,6 +274,7 @@ class AuthAccessControlTest extends TestCase
 
     public function test_merchant_b_cannot_delete_merchant_a_account(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $merchantA = $this->merchant();
         $account = $merchantA->paymentAccounts()->first();
 
@@ -288,6 +291,7 @@ class AuthAccessControlTest extends TestCase
 
     public function test_merchant_b_cannot_set_merchant_a_account_as_default(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $merchantA = $this->merchant();
         $account = $merchantA->paymentAccounts()->first();
 

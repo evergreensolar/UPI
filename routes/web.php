@@ -178,14 +178,18 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/subscription', [DashboardController::class, 'subscription'])->name('subscription');
 
     Route::get('/accounts', [PaymentAccountController::class, 'index'])->name('accounts.index');
-    Route::get('/accounts/create', [PaymentAccountController::class, 'create'])->name('accounts.create');
-    Route::post('/accounts', [PaymentAccountController::class, 'store'])->name('accounts.store');
-    // Scope account bindings to the authenticated user so Merchant B cannot
-    // reach Merchant A's accounts even if they guess the numeric ID.
-    Route::post('/accounts/{account}/limit', [PaymentAccountController::class, 'updateLimit'])->name('accounts.limit')->can('update', 'account');
-    Route::post('/accounts/{account}/toggle', [PaymentAccountController::class, 'toggle'])->name('accounts.toggle')->can('update', 'account');
-    Route::post('/accounts/{account}/default', [PaymentAccountController::class, 'makeDefault'])->name('accounts.default')->can('update', 'account');
-    Route::delete('/accounts/{account}', [PaymentAccountController::class, 'destroy'])->name('accounts.destroy')->can('delete', 'account');
+    // Every change to where customer payments go needs a recent password
+    // confirmation, is recorded in the account history and sends an alert.
+    Route::middleware('account.password')->group(function () {
+        Route::get('/accounts/create', [PaymentAccountController::class, 'create'])->name('accounts.create');
+        Route::post('/accounts', [PaymentAccountController::class, 'store'])->name('accounts.store');
+        // Scope account bindings to the authenticated user so Merchant B cannot
+        // reach Merchant A's accounts even if they guess the numeric ID.
+        Route::post('/accounts/{account}/limit', [PaymentAccountController::class, 'updateLimit'])->name('accounts.limit')->can('update', 'account');
+        Route::post('/accounts/{account}/toggle', [PaymentAccountController::class, 'toggle'])->name('accounts.toggle')->can('update', 'account');
+        Route::post('/accounts/{account}/default', [PaymentAccountController::class, 'makeDefault'])->name('accounts.default')->can('update', 'account');
+        Route::delete('/accounts/{account}', [PaymentAccountController::class, 'destroy'])->name('accounts.destroy')->can('delete', 'account');
+    });
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
@@ -215,6 +219,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Admin routes — require password re-confirmation within the last 15 minutes.
     Route::prefix('admin')->name('admin.')->middleware(['admin', 'password.confirm:,900'])->group(function () {
         Route::get('/contact-messages', [ContactMessageController::class, 'index'])->name('contact-messages');
+        Route::get('/account-changes', [AdminController::class, 'accountEvents'])->name('account-events');
         Route::get('/system-health', SystemHealthController::class)->name('system-health');
         Route::get('/billing', [BillingAdminController::class, 'index'])->name('billing.index');
         Route::get('/billing/settings', [BillingAdminController::class, 'settings'])->name('billing.settings');

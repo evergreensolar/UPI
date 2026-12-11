@@ -42,6 +42,7 @@ class PaytmBusinessSecurityTest extends TestCase
      */
     public function test_feature_flag_enabled_permits_paytm_business_configuration(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         Config::set('gateway.enable_paytm_business', true);
 
         $response = $this->actingAs($this->merchant)->post('/accounts', [
@@ -68,6 +69,7 @@ class PaytmBusinessSecurityTest extends TestCase
      */
     public function test_feature_flag_disabled_rejects_new_paytm_business_accounts(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         Config::set('gateway.enable_paytm_business', false);
 
         $response = $this->actingAs($this->merchant)->post('/accounts', [
@@ -186,6 +188,7 @@ class PaytmBusinessSecurityTest extends TestCase
      */
     public function test_existing_encrypted_credentials_and_account_records_remain_intact(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         Config::set('gateway.enable_paytm_business', true);
         $account = $this->merchant->paymentAccounts()->create([
             'provider' => 'paytm_business',
@@ -216,6 +219,7 @@ class PaytmBusinessSecurityTest extends TestCase
      */
     public function test_paytm_business_is_not_preselected_by_default(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         Config::set('gateway.enable_paytm_business', true);
 
         $response = $this->actingAs($this->merchant)->get('/accounts/create');
@@ -231,6 +235,7 @@ class PaytmBusinessSecurityTest extends TestCase
      */
     public function test_unofficial_experimental_advisory_and_badge_are_rendered(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         Config::set('gateway.enable_paytm_business', true);
 
         $response = $this->actingAs($this->merchant)->get('/accounts/create');

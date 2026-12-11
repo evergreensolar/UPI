@@ -121,6 +121,7 @@ class SubscriptionEngineTest extends TestCase
 
     public function test_account_limit_applies_to_creation_and_reactivation(): void
     {
+        $this->withSession(['auth.password_confirmed_at' => time()]); // UPI account changes need a recent password confirmation.
         $merchant = $this->merchant();
         app(SubscriptionManager::class)->startTrial($merchant);
         Plan::where('slug', 'full')->firstOrFail()->entitlements()->where('feature_key', 'active_accounts')->firstOrFail()->update(['value' => 1]);

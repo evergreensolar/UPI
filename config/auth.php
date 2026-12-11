@@ -126,4 +126,10 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    | Seconds a password confirmation stays valid for adding, removing,
+    | enabling, disabling or re-ordering payment (UPI) accounts.
+    */
+    'account_change_password_timeout' => (int) env('AUTH_ACCOUNT_CHANGE_PASSWORD_TIMEOUT', 900),
+
 ];

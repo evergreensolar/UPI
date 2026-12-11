@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthenticateApiKey;
+use App\Http\Middleware\ConfirmPasswordForAccountChanges;
 use App\Http\Middleware\EnsureActive;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\RedirectToInstall;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
             'active' => EnsureActive::class,
             'api.key' => AuthenticateApiKey::class,
+            'account.password' => ConfirmPasswordForAccountChanges::class,
         ]);
 
         // AuthenticateSession invalidates sessions when the user's password hash
