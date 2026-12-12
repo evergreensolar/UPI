@@ -497,8 +497,8 @@ $canResume = $step === 'database' && empty($_SESSION['_installer_setup_authorize
 
 if ($method === 'POST' && ! $error) {
     if ($step === 'database' && isset($_POST['resume_setup'])) {
-        $token = $_POST['setup_token'] ?? null;
-        if (! $canResume || ! is_string($token) || ! $installer->validSetupToken($token)) {
+        $token = is_string($_POST['setup_token'] ?? null) ? $_POST['setup_token'] : null;
+        if (! $canResume || ! $installer->validSetupToken($token)) {
             http_response_code(403);
             $error = 'Enter the current server setup token to resume installation.';
         } elseif (! $installer->verifySavedDatabaseConfiguration()) {
@@ -516,8 +516,8 @@ if ($method === 'POST' && ! $error) {
         }
     } elseif ($step === 'database') {
         if (empty($_SESSION['_installer_setup_authorized'])) {
-            $setupToken = $_POST['setup_token'] ?? null;
-            if (! is_string($setupToken) || ! $installer->validSetupToken($setupToken)) {
+            $setupToken = is_string($_POST['setup_token'] ?? null) ? $_POST['setup_token'] : null; // no field is sent when the token is turned off
+            if (! $installer->validSetupToken($setupToken)) {
                 http_response_code(403);
                 $error = 'Installer setup authorization token is invalid, expired, or already used.';
             }
@@ -552,7 +552,7 @@ if ($method === 'POST' && ! $error) {
                 ]);
 
                 if (empty($_SESSION['_installer_setup_authorized'])) {
-                    if (! is_string($setupToken) || ! $installer->consumeSetupToken($setupToken)) {
+                    if (! $installer->consumeSetupToken($setupToken)) {
                         http_response_code(403);
                         $error = 'Installer setup authorization token could not be verified.';
                     }

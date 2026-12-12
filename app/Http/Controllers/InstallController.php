@@ -95,8 +95,9 @@ class InstallController extends Controller
 
         $safeInput = $request->except('setup_token', 'db_password', 'mail_password');
         $setupToken = $request->input('setup_token');
+        $setupToken = is_string($setupToken) ? $setupToken : null; // no field is sent when the token is turned off
         if (! $this->installer->isRequestAuthorized($request)) {
-            if (! is_string($setupToken) || ! $this->installer->validSetupToken($setupToken)) {
+            if (! $this->installer->validSetupToken($setupToken)) {
                 return back()
                     ->withErrors(['setup_token' => 'Installer setup authorization token is invalid, expired, or already used.'])
                     ->withInput($safeInput);
@@ -147,7 +148,7 @@ class InstallController extends Controller
         }
 
         if (! $this->installer->isRequestAuthorized($request)) {
-            if (! is_string($setupToken) || ! $this->installer->consumeSetupToken($setupToken)) {
+            if (! $this->installer->consumeSetupToken($setupToken)) {
                 return back()
                     ->withErrors(['setup_token' => 'Installer setup authorization token could not be verified.'])
                     ->withInput($safeInput);

@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\RedirectIfInstalled;
 use App\Models\User;
 use App\Support\InstallationManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Mockery;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -87,5 +90,26 @@ class InstallerWithoutSetupTokenTest extends TestCase
         config(['installer.require_setup_token' => true]);
         $html = view('install.database', ['detectedAppUrl' => 'https://shop.example.org', 'errors' => new \Illuminate\Support\ViewErrorBag])->render();
         $this->assertStringContainsString('name="setup_token"', $html);
+    }
+    public function test_the_database_step_works_without_a_token_field(): void
+    {
+        // Regression: the form has no token field in this mode, so the request
+        // must not be rejected for a missing token.
+        $installer = Mockery::mock(InstallationManager::class)->makePartial();
+        $installer->shouldReceive('verifyServerReadiness')->andReturn(['ready' => true, 'message' => '']);
+        $installer->shouldReceive('allRequirementsPassed')->andReturn(true);
+        $installer->shouldReceive('testDatabaseConnection')->once()->andThrow(new RuntimeException('no database here'));
+        $this->app->instance(InstallationManager::class, $installer);
+
+        $this->withoutMiddleware(RedirectIfInstalled::class)
+            ->from(route('install.database'))
+            ->post(route('install.database.save'), [
+                'db_connection' => 'mysql', 'db_host' => '127.0.0.1', 'db_port' => 3306,
+                'db_database' => 'gateway', 'db_username' => 'gateway', 'db_password' => 'x',
+                'app_url' => 'https://gateway.example', 'app_name' => 'Gateway', 'license_acceptance' => '1',
+            ])
+            ->assertRedirect(route('install.database'))
+            ->assertSessionDoesntHaveErrors('setup_token')
+            ->assertSessionHasErrors('db_host'); // it got past the token check to the database test
     }
 }
