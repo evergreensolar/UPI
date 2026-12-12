@@ -1,0 +1,20 @@
+{
+  "name": "upi-gateway-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Small personal UPI payment gateway: dynamic QR per payment, auto-verified through Paytm for Business.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "echo \"No build step needed\"",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}
