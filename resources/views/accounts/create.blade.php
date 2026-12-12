@@ -116,6 +116,11 @@
                 help="Paytm for Business app → Profile → Business settings, or Paytm dashboard → Developer settings → API keys." />
         </div>
 
+        <div data-for="paytm_business">
+            <x-input name="merchant_key" label="Merchant Key (recommended)" type="password" autocomplete="off" class="font-mono"
+                help="Paytm dashboard → Developer settings → API keys → Production. With it, payments are checked with Paytm's official API, which Paytm does not block for servers abroad." />
+        </div>
+
         <div data-for="paytm_pg">
             <div class="grid sm:grid-cols-2 gap-x-4">
                 <x-input name="merchant_key" label="Merchant Key" type="password" autocomplete="off" class="font-mono" help="Paytm dashboard → Developer settings → API keys." />

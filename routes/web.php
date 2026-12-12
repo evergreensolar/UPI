@@ -188,6 +188,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/accounts', [PaymentAccountController::class, 'store'])->name('accounts.store');
         // Scope account bindings to the authenticated user so Merchant B cannot
         // reach Merchant A's accounts even if they guess the numeric ID.
+        Route::post('/accounts/{account}/merchant-key', [PaymentAccountController::class, 'updateMerchantKey'])->name('accounts.merchant-key')->can('update', 'account');
         Route::post('/accounts/{account}/limit', [PaymentAccountController::class, 'updateLimit'])->name('accounts.limit')->can('update', 'account');
         Route::post('/accounts/{account}/toggle', [PaymentAccountController::class, 'toggle'])->name('accounts.toggle')->can('update', 'account');
         Route::post('/accounts/{account}/default', [PaymentAccountController::class, 'makeDefault'])->name('accounts.default')->can('update', 'account');

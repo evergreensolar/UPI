@@ -236,6 +236,7 @@ DB_PASSWORD=your_password
 
 - **Official Paytm PG (`paytm_pg`):** Uses official Paytm Payment Gateway APIs (`secure.paytmpayments.com`), signing checkout and status requests with the configured merchant key.
 - **Paytm for Business (`paytm_business`):** An unofficial integration that polls Paytm's legacy web status endpoint (`/merchant-status/getTxnStatus`). It does not verify cryptographic signatures or response checksums, and Paytm provides no SLA or API stability guarantees. Upstream changes by Paytm may degrade or terminate status checks without notice.
+- **Paytm for Business with a Merchant Key (recommended):** Save the account's Merchant Key (Paytm dashboard → Developer settings → API keys → Production) when adding the account, or later on the account card. Payments are then checked with Paytm's official, signed `/v3/order/status` API instead. Paytm blocks the legacy endpoint for many hosting servers ("Access Denied"), even in India; the official API is not blocked. The **Check with Paytm** button on the account card shows Paytm's answer for the latest order.
 - **Feature Flag (`GATEWAY_ENABLE_PAYTM_BUSINESS`):** The unofficial Paytm Business integration is governed by `GATEWAY_ENABLE_PAYTM_BUSINESS` in `.env` (defaults to `true` for backward compatibility). When set to `false`:
   - New Paytm Business accounts and configuration updates are blocked.
   - Existing Paytm Business accounts and encrypted credentials remain securely preserved.

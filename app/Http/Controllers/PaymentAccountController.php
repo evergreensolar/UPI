@@ -73,7 +73,7 @@ class PaymentAccountController extends Controller
         ]);
 
         $credentials = match ($data['provider']) {
-            'paytm_business' => ['mid' => $data['mid']],
+            'paytm_business' => array_filter(['mid' => $data['mid'], 'merchant_key' => $data['merchant_key'] ?? null]),
             'paytm_pg' => [
                 'mid' => $data['mid'],
                 'merchant_key' => $data['merchant_key'],
@@ -198,6 +198,33 @@ class PaymentAccountController extends Controller
         $lines = ["Order {$order->order_no}: ₹".number_format((float) $order->amount, 2).", status {$order->status}."];
         $title = 'Paytm check';
 
+        if ($account->credential('merchant_key')) {
+            $lines[] = 'Using Paytm\'s official status API (Merchant Key saved).';
+            try {
+                $result = $account->verifier()->check($order);
+                if (! $result->paid) {
+                    $raw = $result->raw;
+                    $lines[] = 'Paytm says: '.mb_substr(strip_tags((string) ($raw['STATUS'] ?? $raw['error'] ?? 'not paid')), 0, 60)
+                        .(isset($raw['RESPMSG']) ? ' – '.mb_substr(strip_tags((string) $raw['RESPMSG']), 0, 120) : '')
+                        .(isset($raw['RESPCODE']) ? ' (code '.mb_substr((string) $raw['RESPCODE'], 0, 10).')' : '');
+                    if (($raw['RESPCODE'] ?? null) === '501' || ($raw['RESPCODE'] ?? null) === '2005') {
+                        $lines[] = 'This usually means the Merchant Key or MID is wrong. Copy both again from the Paytm dashboard (Developer settings → API keys, Production).';
+                    }
+
+                    return back()->with('paytm_check', compact('title', 'lines'));
+                }
+                $order = app(OrderService::class)->check($order, true);
+                $lines[] = $order->status === Order::PAID
+                    ? 'Confirmed: the order is now marked paid.'
+                    : "Paytm confirms the payment, but the order is still {$order->status}. Press the button again in a minute.";
+            } catch (Throwable $e) {
+                report($e);
+                $lines[] = 'The check failed with an error ('.class_basename($e).'). Details are in storage/logs/laravel.log.';
+            }
+
+            return back()->with('paytm_check', compact('title', 'lines'));
+        }
+
         try {
             $response = Http::timeout(15)->acceptJson()->get(config('gateway.paytm_status_url'), [
                 'JsonData' => json_encode(['MID' => $account->credential('mid'), 'ORDERID' => $order->order_no]),
@@ -216,7 +243,7 @@ class PaymentAccountController extends Controller
             return back()->with('paytm_check', ['title' => $blocked ? 'Paytm is blocking your server' : 'Unexpected answer from Paytm', 'lines' => array_merge($lines, [
                 'Paytm answered with HTTP '.$response->status().' and not with payment data.',
                 $blocked
-                    ? 'Paytm refuses requests from this server ("Access Denied"), usually because the server is outside India. Move the website to a Hostinger server in India (Asia – India), or payments cannot be confirmed automatically.'
+                    ? 'Paytm refuses this check from your server ("Access Denied"). Fix: save your Paytm Merchant Key on this account (Paytm dashboard → Developer settings → API keys → Production). The app then uses Paytm\'s official status API, which is not blocked.'
                     : 'Answer: '.mb_substr($text, 0, 160),
             ])]);
         }
@@ -252,6 +279,28 @@ class PaymentAccountController extends Controller
         }
 
         return back()->with('paytm_check', compact('title', 'lines'));
+    }
+
+    /**
+     * Saves the Merchant Key used for Paytm's official status API.
+     * It only changes how payments are checked, never where money goes.
+     */
+    public function updateMerchantKey(Request $request, PaymentAccount $account)
+    {
+        $this->authorizeOwner($request, $account);
+        abort_unless($account->provider === 'paytm_business', 404);
+        $data = $request->validate(['merchant_key' => ['required', 'string', 'max:100', 'not_regex:/\s/']]);
+
+        $credentials = $account->credentials ?? [];
+        $hadKey = ! empty($credentials['merchant_key']);
+        $credentials['merchant_key'] = $data['merchant_key'];
+
+        DB::transaction(function () use ($request, $account, $credentials, $hadKey) {
+            $account->update(['credentials' => $credentials]);
+            app(PaymentAccountAudit::class)->record($account, 'merchant_key_changed', $request, ['replaced' => $hadKey]);
+        });
+
+        return back()->with('status', 'Merchant Key saved. Payments are now checked with Paytm\'s official API.');
     }
 
     private function authorizeOwner(Request $request, PaymentAccount $account): void

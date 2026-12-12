@@ -3,6 +3,8 @@
 namespace App\Services\Verifiers;
 
 use App\Models\Order;
+use App\Models\PaymentAccount;
+use App\Support\PaytmChecksum;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
@@ -11,8 +13,10 @@ use Throwable;
 
 /**
  * Checks a Paytm for Business merchant's transaction by our order number
- * (passed as `tr` in the UPI link). Uses Paytm's unofficial status endpoint,
- * so any error is treated as "still pending" rather than a failure.
+ * (passed as `tr` in the UPI link). With a Merchant Key saved it uses Paytm's
+ * official, signed v3 order status API; otherwise Paytm's unofficial status
+ * endpoint (which Paytm blocks for many servers outside India). Any error is
+ * treated as "still pending" rather than a failure.
  */
 class PaytmBusinessVerifier implements Verifier
 {
@@ -39,10 +43,24 @@ class PaytmBusinessVerifier implements Verifier
         }
 
         try {
-            $response = Http::timeout(10)->acceptJson()->get(config('gateway.paytm_status_url'), [
-                'JsonData' => json_encode(['MID' => $mid, 'ORDERID' => $order->order_no]),
-            ]);
-            $data = is_array($response->json()) ? $response->json() : [];
+            if ($order->paymentAccount->credential('merchant_key')) {
+                $data = $this->officialStatus($order->paymentAccount, $mid, $order->order_no);
+                if ($data instanceof VerificationResult) {
+                    return $data;
+                }
+            } else {
+                $response = Http::timeout(10)->acceptJson()->get(config('gateway.paytm_status_url'), [
+                    'JsonData' => json_encode(['MID' => $mid, 'ORDERID' => $order->order_no]),
+                ]);
+                $data = is_array($response->json()) ? $response->json() : [];
+                if ($data === [] && stripos((string) $response->body(), 'access denied') !== false) {
+                    Log::warning('Paytm refused the unofficial status check for this server; save the Merchant Key to use the official API', [
+                        'order_id' => $order->order_no,
+                    ]);
+
+                    return VerificationResult::pending(['error' => 'Paytm blocked this server', 'code' => 'paytm_blocked_server']);
+                }
+            }
         } catch (Throwable $e) {
             $errorInfo = $this->categorizeException($e);
 
@@ -128,6 +146,43 @@ class PaytmBusinessVerifier implements Verifier
             currency: $data['CURRENCY'] ?? 'INR',
             occurredAt: $occurredAt,
         );
+    }
+
+    /**
+     * Official signed status call. Returns the answer in the same field names
+     * as the unofficial endpoint, or a pending result when it can't be trusted.
+     */
+    private function officialStatus(PaymentAccount $account, string $mid, string $orderNo): array|VerificationResult
+    {
+        $key = (string) $account->credential('merchant_key');
+        $bodyJson = json_encode(['mid' => $mid, 'orderId' => $orderNo], JSON_UNESCAPED_SLASHES);
+        $payload = '{"body":'.$bodyJson.',"head":{"signature":'.json_encode(PaytmChecksum::generate($bodyJson, $key)).'}}';
+
+        $response = Http::timeout(15)->acceptJson()->withBody($payload, 'application/json')
+            ->post(config('gateway.paytm_business_v3_status_url'));
+        $body = $response->json('body');
+        if (! is_array($body)) {
+            return VerificationResult::pending(['error' => 'Invalid Paytm status answer', 'code' => 'invalid_response']);
+        }
+
+        $signature = $response->json('head.signature');
+        if (is_string($signature) && $signature !== ''
+            && ! PaytmChecksum::verify(json_encode($body, JSON_UNESCAPED_SLASHES), $key, $signature)) {
+            return VerificationResult::pending(['error' => 'Invalid Paytm status signature', 'code' => 'invalid_signature']);
+        }
+
+        return array_filter([
+            'STATUS' => $body['resultInfo']['resultStatus'] ?? null,
+            'RESPCODE' => $body['resultInfo']['resultCode'] ?? null,
+            'RESPMSG' => $body['resultInfo']['resultMsg'] ?? null,
+            'ORDERID' => $body['orderId'] ?? null,
+            'TXNAMOUNT' => $body['txnAmount'] ?? null,
+            'CURRENCY' => $body['currency'] ?? null,
+            'BANKTXNID' => $body['bankTxnId'] ?? null,
+            'TXNID' => $body['txnId'] ?? null,
+            'TXNDATE' => $body['txnDate'] ?? null,
+            'PAYMENTMODE' => $body['paymentMode'] ?? null,
+        ], fn ($value) => $value !== null);
     }
 
     private function sanitizeProviderData(array $data): array

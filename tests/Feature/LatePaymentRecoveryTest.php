@@ -38,8 +38,10 @@ class LatePaymentRecoveryTest extends TestCase
     {
         $account = $this->merchant->paymentAccounts()->create([
             'provider' => $provider, 'label' => 'Late Payment Test', 'payee_name' => 'Test Merchant', 'upi_id' => 'late@upi',
-            'credentials' => ['environment' => 'production', 'mid' => 'TESTMID', 'merchant_key' => 'abcd1234EFGH5678',
-                'client_id' => 'TESTCLIENT', 'client_secret' => 'TESTSECRET', 'client_version' => '1'],
+            // No Merchant Key for Paytm for Business, so its unofficial status check is the one tested here.
+            'credentials' => array_filter(['environment' => 'production', 'mid' => 'TESTMID',
+                'merchant_key' => $provider === 'paytm_business' ? null : 'abcd1234EFGH5678',
+                'client_id' => 'TESTCLIENT', 'client_secret' => 'TESTSECRET', 'client_version' => '1']),
         ]);
         $order = app(OrderService::class)->create($this->merchant, ['amount' => '100.00', 'payment_account_id' => $account->id]);
         $order->forceFill([

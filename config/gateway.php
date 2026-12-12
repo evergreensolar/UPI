@@ -44,6 +44,9 @@ return [
 
     // Unofficial Paytm for Business status endpoint. It may change without notice.
     'paytm_status_url' => env('PAYTM_STATUS_URL', 'https://securegw.paytm.in/merchant-status/getTxnStatus'),
+    // Official, signed Paytm order status API. Used for Paytm for Business accounts
+    // that have a Merchant Key saved; Paytm does not block it for servers abroad.
+    'paytm_business_v3_status_url' => env('PAYTM_BUSINESS_V3_STATUS_URL', 'https://securegw.paytm.in/v3/order/status'),
     // Feature flag controlling the unofficial Paytm for Business integration.
     // Defaults to true for backward compatibility. When disabled, new account creation
     // and verifications for Paytm Business are blocked.

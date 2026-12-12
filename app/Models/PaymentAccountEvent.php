@@ -20,6 +20,7 @@ class PaymentAccountEvent extends Model
         'account_disabled' => 'UPI account disabled',
         'default_changed' => 'Default UPI account changed',
         'daily_limit_changed' => 'Daily limit changed',
+        'merchant_key_changed' => 'Paytm Merchant Key changed',
     ];
 
     protected $fillable = [

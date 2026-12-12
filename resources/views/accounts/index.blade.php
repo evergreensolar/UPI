@@ -120,6 +120,19 @@
                         </div>
                         <button class="btn btn-secondary btn-sm">Set limit</button>
                     </form>
+                    @if ($account->provider === 'paytm_business')
+                        <form method="POST" action="{{ route('accounts.merchant-key', $account) }}" class="mt-3">
+                            @csrf
+                            <div class="text-[11px] text-slate-500 mb-1">
+                                Paytm Merchant Key: <strong class="{{ $account->credential('merchant_key') ? 'text-emerald-700' : 'text-amber-700' }}">{{ $account->credential('merchant_key') ? 'saved – official status check on' : 'not saved' }}</strong>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="password" name="merchant_key" autocomplete="off" placeholder="{{ $account->credential('merchant_key') ? 'Enter a new key to replace it' : 'Paste Merchant Key' }}" class="input py-1.5 text-xs font-mono flex-1" aria-label="Paytm Merchant Key">
+                                <button class="btn btn-secondary btn-sm">Save key</button>
+                            </div>
+                            @error('merchant_key')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                        </form>
+                    @endif
                 </div>
             </div>
             <div class="flex items-center gap-2 border-t border-slate-100 px-5 py-3 bg-slate-50/60 rounded-b-xl">
