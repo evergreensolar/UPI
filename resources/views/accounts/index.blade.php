@@ -17,6 +17,15 @@
     $activeCount = $accounts->where('is_active', true)->count();
     $totalLeft = $accounts->where('is_active', true)->sum(fn ($a) => $a->remainingToday() ?? INF);
 @endphp
+@if (session('paytm_check'))
+<div class="card p-5 mb-6 border-l-4 border-indigo-500">
+    <div class="font-semibold text-slate-800 mb-2">{{ session('paytm_check.title') }}</div>
+    <ul class="space-y-1 text-sm text-slate-600">
+        @foreach (session('paytm_check.lines', []) as $line)<li>{{ $line }}</li>@endforeach
+    </ul>
+</div>
+@endif
+
 <form method="POST" action="{{ route('settings.rotation') }}" class="card p-5 mb-6 flex flex-col lg:flex-row lg:items-center gap-5">
     @csrf
     <div class="flex items-start gap-4 flex-1">
@@ -117,6 +126,9 @@
                 @unless ($account->is_default)
                     <form method="POST" action="{{ route('accounts.default', $account) }}">@csrf<button class="btn btn-ghost btn-sm">Make default</button></form>
                 @endunless
+                @if ($account->provider === 'paytm_business')
+                    <form method="POST" action="{{ route('accounts.paytm-check', $account) }}">@csrf<button class="btn btn-ghost btn-sm"><x-icon name="bolt" class="w-4 h-4" /> Check with Paytm</button></form>
+                @endif
                 <form method="POST" action="{{ route('accounts.toggle', $account) }}">@csrf
                     <button class="btn btn-ghost btn-sm"><x-icon name="power" class="w-4 h-4" /> {{ $account->is_active ? 'Disable' : 'Enable' }}</button>
                 </form>

@@ -178,6 +178,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/subscription', [DashboardController::class, 'subscription'])->name('subscription');
 
     Route::get('/accounts', [PaymentAccountController::class, 'index'])->name('accounts.index');
+    // Read-only: asks Paytm about the account's latest order and shows the answer.
+    Route::post('/accounts/{account}/paytm-check', [PaymentAccountController::class, 'paytmCheck'])
+        ->middleware('throttle:10,1')->name('accounts.paytm-check')->can('update', 'account');
     // Every change to where customer payments go needs a recent password
     // confirmation, is recorded in the account history and sends an alert.
     Route::middleware('account.password')->group(function () {

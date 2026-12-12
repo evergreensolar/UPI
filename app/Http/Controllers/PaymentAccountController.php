@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Order;
 use App\Models\PaymentAccount;
 use App\Models\PaymentAccountEvent;
 use App\Models\User;
 use App\Services\MerchantEntitlements;
+use App\Services\OrderService;
 use App\Services\PaymentAccountAudit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class PaymentAccountController extends Controller
 {
@@ -174,6 +178,80 @@ class PaymentAccountController extends Controller
         });
 
         return back()->with('status', 'Account deleted.');
+    }
+
+    /**
+     * Asks Paytm about this account's latest order straight from the server and
+     * shows the answer, so the merchant can see why a payment was not confirmed.
+     * If everything matches, it runs the normal check so the order is marked paid.
+     */
+    public function paytmCheck(Request $request, PaymentAccount $account)
+    {
+        $this->authorizeOwner($request, $account);
+        abort_unless($account->provider === 'paytm_business', 404);
+
+        $order = $account->orders()->where('environment', Order::LIVE)->latest('id')->first();
+        if (! $order) {
+            return back()->with('paytm_check', ['title' => 'No payments yet', 'lines' => ['Create a payment for this account first, pay it, then press the button again.']]);
+        }
+
+        $lines = ["Order {$order->order_no}: ₹".number_format((float) $order->amount, 2).", status {$order->status}."];
+        $title = 'Paytm check';
+
+        try {
+            $response = Http::timeout(15)->acceptJson()->get(config('gateway.paytm_status_url'), [
+                'JsonData' => json_encode(['MID' => $account->credential('mid'), 'ORDERID' => $order->order_no]),
+            ]);
+            $data = $response->json();
+        } catch (Throwable) {
+            return back()->with('paytm_check', ['title' => 'Could not reach Paytm', 'lines' => array_merge($lines, [
+                'Your server could not connect to Paytm (timeout or connection error). Try again in a minute; if it keeps failing, ask Hostinger support whether outgoing HTTPS to securegw.paytm.in is allowed.',
+            ])]);
+        }
+
+        if (! is_array($data)) {
+            $text = trim(preg_replace('/\s+/', ' ', strip_tags((string) $response->body())));
+            $blocked = stripos($text, 'access denied') !== false;
+
+            return back()->with('paytm_check', ['title' => $blocked ? 'Paytm is blocking your server' : 'Unexpected answer from Paytm', 'lines' => array_merge($lines, [
+                'Paytm answered with HTTP '.$response->status().' and not with payment data.',
+                $blocked
+                    ? 'Paytm refuses requests from this server ("Access Denied"), usually because the server is outside India. Move the website to a Hostinger server in India (Asia – India), or payments cannot be confirmed automatically.'
+                    : 'Answer: '.mb_substr($text, 0, 160),
+            ])]);
+        }
+
+        $status = (string) ($data['STATUS'] ?? '');
+        $lines[] = 'Paytm says: '.($status ?: 'no status').(isset($data['RESPMSG']) ? ' – '.mb_substr(strip_tags((string) $data['RESPMSG']), 0, 120) : '').(isset($data['RESPCODE']) ? ' (code '.mb_substr((string) $data['RESPCODE'], 0, 10).')' : '');
+
+        if ($status !== 'TXN_SUCCESS') {
+            $lines[] = 'Paytm has no successful payment for this order number. Check that the payment went to the UPI ID of this account and that this account\'s MID is the MID of the same Paytm for Business account.';
+
+            return back()->with('paytm_check', compact('title', 'lines'));
+        }
+
+        $lines[] = 'Paid amount: ₹'.(is_numeric($data['TXNAMOUNT'] ?? null) ? number_format((float) $data['TXNAMOUNT'], 2) : 'missing')
+            .', order number '.(($data['ORDERID'] ?? null) === $order->order_no ? 'matches' : 'does NOT match')
+            .', bank reference '.(trim((string) ($data['BANKTXNID'] ?? $data['TXNID'] ?? '')) !== '' ? 'present' : 'missing')
+            .', time '.(isset($data['TXNDATE']) ? mb_substr((string) $data['TXNDATE'], 0, 30) : 'missing').'.';
+
+        try {
+            $result = $account->verifier()->check($order);
+            if (! $result->paid) {
+                $lines[] = 'The app did not accept it: '.($result->raw['error'] ?? 'unknown reason').'.';
+
+                return back()->with('paytm_check', compact('title', 'lines'));
+            }
+            $order = app(OrderService::class)->check($order, true);
+            $lines[] = $order->status === Order::PAID
+                ? 'Confirmed: the order is now marked paid.'
+                : "Paytm confirms the payment, but the order is still {$order->status}. Press the button again in a minute.";
+        } catch (Throwable $e) {
+            report($e);
+            $lines[] = 'Paytm confirms the payment, but the app hit an error while saving it ('.class_basename($e).'). Details are in storage/logs/laravel.log.';
+        }
+
+        return back()->with('paytm_check', compact('title', 'lines'));
     }
 
     private function authorizeOwner(Request $request, PaymentAccount $account): void
